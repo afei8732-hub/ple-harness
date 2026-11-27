@@ -270,6 +270,7 @@ class Harness:
             summary = await self._verify_phase(conv, summary)
         final = self._compose_final(summary, entries)
         self.budget.mark_phase_time("done")
+        self._dump_report()
         await self.say(f"delivered after {time.time() - started:.0f}s: {self.report.summary()}")
         return final
 
@@ -364,6 +365,22 @@ class Harness:
         return (reply.text or "").strip()
 
     # ----- final message --------------------------------------------------
+    def _dump_report(self) -> None:
+        """Leave the verifier verdict in the workspace: it is evidence, not just a log line."""
+        root = getattr(self.bridge, "workdir", "")
+        if not root:
+            return
+        try:
+            path = Path(root) / "_vfh" / "report.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({
+                "report": self.report.as_dict() if self.report.items else {},
+                "budget": self.budget.report(),
+                "plan": {"deliverables": self.plan.deliverables, "codes": self.plan.codes},
+            }, indent=1), encoding="utf-8")
+        except Exception:  # noqa: BLE001 - evidence dump must never break delivery
+            pass
+
     def _compose_final(self, summary: str, entries) -> str:
         summary = (summary or "").strip()
         entries_ledger = read_ledger(Path(self.workdir))

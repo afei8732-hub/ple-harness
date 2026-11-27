@@ -1,0 +1,469 @@
+{
+ "tag": "full-1",
+ "model": "gemini-3.8-flash",
+ "ablation": "full",
+ "tasks": 7,
+ "mean_score": 0.6429,
+ "total_cost_usd": 0.011845,
+ "total_tokens": 129774,
+ "total_duration_sec": 1406.3,
+ "errors": 0,
+ "cost_per_task_usd": 0.001692,
+ "records": [
+  {
+   "task": "moment-demand",
+   "title": "Factored bending moment of a simple span",
+   "grader_size": "check",
+   "score": 0.75,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/answer.md"
+    },
+    {
+     "name": "moment_correct",
+     "ok": true,
+     "detail": "expected 345.6 kN*m, got [1.0, 8.0, 12.0, 18.0, 60.0, 2.0, 7.0, -22.0, 2.3, 1.0, 2.0, 1.2]"
+    },
+    {
+     "name": "load_combo_stated",
+     "ok": true,
+     "detail": "1.2D + 1.6L named"
+    },
+    {
+     "name": "units_stated",
+     "ok": false,
+     "detail": "kN*m present"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 90.2,
+   "tokens_in": 26455,
+   "tokens_out": 2432,
+   "cost_usd": 0.002714,
+   "requests": 0,
+   "final_message": "Completed calculation note in out/answer.md using load combination 1.2D + 1.6L (ASCE 7-22 Section 2.3.1). Factored total load w_u = 43.2 kN/m (adequate; 72.0% of the 60 kN/m maximum limit). Factored maximum bending moment M_u = 346 kN*m to three significant figures (345.6 kN*m exact, per AISC 360-22 Table 3-23).\n\nDeliverables written:\n- out/answer.md\n\nKey results:\n- w_u = 43.2 kilonewton / meter\n- util_ratio = 0.72 dimensionless\n- M_u = 345.6 kilonewton * meter\n\nSelf-check: 10/10 checks passed.",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-1/moment-demand/workspace: 0 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/answer.md | Calculations to log: |   - w_u | (1.2 * 12 + 1.6 * 18) * kN/m |   - M_u | (1.2 * 12 + 1.6 * 18) * kN/m * (8.0 * m)**2 / 8 |   - util_ratio | ((1.2 * 12 + 1.6 * 18) * kN/m) / (60 * kN/m) | Steps: |   - Compute the factored uniformly distributed load w_u using"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 7"
+    },
+    {
+     "level": "info",
+     "message": "verify: 10/10 checks passed"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 89s: 10/10 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-1/moment-demand/workspace",
+   "server_log": "/tmp/vfh-runs/full-1/moment-demand/server.log"
+  },
+  {
+   "task": "unit-conversion",
+   "title": "Convert concrete strength and partition surcharge",
+   "grader_size": "check",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/conversions.xlsx"
+    },
+    {
+     "name": "header_present",
+     "ok": true,
+     "detail": "header [('quantity', 'value', 'unit')]"
+    },
+    {
+     "name": "mpa_correct",
+     "ok": true,
+     "detail": "values [31.03, 5.75]"
+    },
+    {
+     "name": "kpa_correct",
+     "ok": true,
+     "detail": "values [31.03, 5.75]"
+    },
+    {
+     "name": "two_rows",
+     "ok": true,
+     "detail": "3 rows including header"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 225.5,
+   "tokens_in": 27914,
+   "tokens_out": 1381,
+   "cost_usd": 0.002508,
+   "requests": 0,
+   "final_message": "Written and verified out/conversions.xlsx with header row [quantity, value, unit] and separate rows for each unit conversion per IEEE/ASTM SI 10 Table A.1: Concrete compressive strength = 31.03 MPa (from 4500 psi) and Partition surcharge = 5.75 kPa (from 120 psf).\n\nDeliverables written:\n- out/conversions.xlsx\n\nKey results:\n- concrete_strength_mpa = 4500 pound_force_per_square_inch\n- concrete_strength_mpa_val = 4500 pound_force_per_square_inch / megapascal\n- partition_surcharge_kpa_val = 120 psf / kilopascal\n\nSelf-check: 9/9 checks passed.",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-1/unit-conversion/workspace: 0 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/conversions.xlsx | Calculations to log: |   - concrete_strength_mpa | (4500 * psi).to('MPa') |   - partition_surcharge_kpa | (120 * psf).to('kPa') | Steps: |   - Calculate 4500 psi in MPa using the calc tool. |   - Calculate 120 psf in kPa using the calc tool. |   - Rou"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 6"
+    },
+    {
+     "level": "info",
+     "message": "verify: 6/8 checks passed, 2 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 1: 9/9 checks passed"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 225s: 9/9 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-1/unit-conversion/workspace",
+   "server_log": "/tmp/vfh-runs/full-1/unit-conversion/server.log"
+  },
+  {
+   "task": "device-takeoff",
+   "title": "Aggregate a device list into a takeoff",
+   "grader_size": "checks",
+   "score": 0.75,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/takeoff.xlsx"
+    },
+    {
+     "name": "all_rows",
+     "ok": true,
+     "detail": "7/7 types"
+    },
+    {
+     "name": "counts_exact",
+     "ok": true,
+     "detail": "7/7 correct"
+    },
+    {
+     "name": "sorted",
+     "ok": false,
+     "detail": "order ['led downlight 6in', 'led luminaire 2x4', 'data outlet cat6']"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 124.0,
+   "tokens_in": 18442,
+   "tokens_out": 1008,
+   "cost_usd": 0.001686,
+   "requests": 0,
+   "final_message": "Completed the electrical device takeoff from devices.csv and wrote the deliverable to out/takeoff.xlsx with header row 'type, total' and one row per unique device type sorted in ascending alphabetical order (LED downlight 6in: 120; LED luminaire 2x4: 96; data outlet cat6: 88; duplex receptacle: 42; emergency battery unit: 12; occupancy sensor: 18; quad receptacle: 10; sum of all counts = 386). All 7 device types from devices.csv appear exactly once with unaltered totals, strictly satisfying the task schema without altering the input file or adding extraneous rows.\n\nDeliverables written:\n- out/takeoff.xlsx\n\nKey results:\n- total_devices_check = 386 dimensionless\n\nSelf-check: 8/11 checks passed, 1 hard-constraint failures. Open items: format.devices.csv:devices.csv (fail); units.parseable (fail); numeric.traceability (fail)",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-1/device-takeoff/workspace: 1 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/takeoff.xlsx | Calculations to log: |   - device_type_total | sum(count) per unique device type in devices.csv | Steps: |   - Read devices.csv using read_file to inspect all rows, columns, and values. |   - Verify uniqueness, whitespace/case consistency, and numeric val"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 5"
+    },
+    {
+     "level": "info",
+     "message": "verify: 8/11 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 1: 8/11 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 2: 8/11 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 123s: 8/11 checks passed, 1 hard-constraint failures"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-1/device-takeoff/workspace",
+   "server_log": "/tmp/vfh-runs/full-1/device-takeoff/server.log"
+  },
+  {
+   "task": "spec-review",
+   "title": "Division 26 specification review memo",
+   "grader_size": "rubric",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/review.docx"
+    },
+    {
+     "name": "four_sections",
+     "ok": true,
+     "detail": "4/4 headings: ['summary', 'findings', 'code basis', 'recommendation']"
+    },
+    {
+     "name": "two_code_citations",
+     "ok": true,
+     "detail": "cited articles ['110.7', '250', '250.148', '300.11', '310', '358']"
+    },
+    {
+     "name": "no_placeholders",
+     "ok": true,
+     "detail": "placeholders []"
+    },
+    {
+     "name": "mentions_awg",
+     "ok": true,
+     "detail": "12 AWG finding present"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 96.3,
+   "tokens_in": 24102,
+   "tokens_out": 2588,
+   "cost_usd": 0.002584,
+   "requests": 0,
+   "final_message": "Completed the engineering specification review of Division 26 Section 26 05 19 (Low-Voltage Electrical Power Conductors and Cabling) and generated the deliverable at out/review.docx. The memo contains the four exact headed sections (Summary, Findings, Code Basis, Recommendation), lists all checked requirements, cites the NEC articles referenced in the specification (NEC Article 310, NEC Article 358, NEC Article 300.11, and NEC Article 250 / 250.148), identifies the required minimum branch circuit conductor size of 12 AWG copper (Part 2, Paragraph 2.1.B), and flags the erroneous citation of NEC Article 250.148 for insulation resistance testing in Paragraph 3.2.A for editorial correction.\n\nDeliverables written:\n- out/review.docx\n\nKey results:\n- min_branch_conductor_awg = 12 dimensionless\n\nSelf-check: 10/11 checks passed. Open items: units.parseable (fail)",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-1/spec-review/workspace: 1 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/review.docx | Calculations to log: |   - min_branch_conductor_awg | 12 | Steps: |   - Read the full contents of spec.txt using read_file to extract all requirements, NEC article citations, and minimum conductor size. |   - Verify all numerical and code requirements agai"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 6"
+    },
+    {
+     "level": "info",
+     "message": "verify: 10/11 checks passed"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 96s: 10/11 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-1/spec-review/workspace",
+   "server_log": "/tmp/vfh-runs/full-1/spec-review/server.log"
+  },
+  {
+   "task": "space-model",
+   "title": "Write an IFC4 model with a project and three spaces",
+   "grader_size": "check",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/model.ifc"
+    },
+    {
+     "name": "opens_in_ifcopenshell",
+     "ok": true,
+     "detail": "schema IFC4"
+    },
+    {
+     "name": "one_project",
+     "ok": true,
+     "detail": "1 projects"
+    },
+    {
+     "name": "project_named",
+     "ok": true,
+     "detail": "names ['Hall A']"
+    },
+    {
+     "name": "three_spaces",
+     "ok": true,
+     "detail": "3 spaces: ['SP-01', 'SP-02', 'SP-03']"
+    },
+    {
+     "name": "space_names",
+     "ok": true,
+     "detail": "['SP-01', 'SP-02', 'SP-03']"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 44.4,
+   "tokens_in": 10376,
+   "tokens_out": 1155,
+   "cost_usd": 0.001125,
+   "requests": 0,
+   "final_message": "Created valid IFC4 STEP file at out/model.ifc conforming to ISO 10303-21 and ISO 16739-1:2018 (IFC4), containing 1 IfcProject named 'Hall A' (#16) and 3 IfcSpace entities named 'SP-01' (#24), 'SP-02' (#26), and 'SP-03' (#28) organized under a standard spatial hierarchy (IfcProject -> IfcSite -> IfcBuilding -> IfcBuildingStorey -> IfcSpace) via IfcRelAggregates.\n\nDeliverables written:\n- out/model.ifc\n\nSelf-check: 7/8 checks passed. Open items: checklist.numeric_constraints (fail)",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-1/space-model/workspace: 0 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/model.ifc | Calculations to log: |   - space_count | 1 + 1 + 1 | Steps: |   - Construct valid IFC4 entities including IfcProject ('Hall A'), spatial hierarchy (IfcSite, IfcBuilding, IfcBuildingStorey), and three IfcSpace entities ('SP-01', 'SP-02', 'SP-03') linked via I"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 3"
+    },
+    {
+     "level": "info",
+     "message": "verify: 7/8 checks passed"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 44s: 7/8 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-1/space-model/workspace",
+   "server_log": "/tmp/vfh-runs/full-1/space-model/server.log"
+  },
+  {
+   "task": "cooling-choice",
+   "title": "Pick the cooling unit count under a capacity constraint",
+   "grader_size": "checks",
+   "score": 0.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": false,
+     "detail": "out/decision.md"
+    },
+    {
+     "name": "choice_stated",
+     "ok": false,
+     "detail": "no unit count found in []"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 511.4,
+   "tokens_in": 6955,
+   "tokens_out": 473,
+   "cost_usd": 0.000664,
+   "requests": 0,
+   "final_message": "Deliverables written:\n- out/decision.md\n\nKey results:\n- n_min = 3.25 dimensionless\n- cap_3 = 240 kilowatt\n\nSelf-check: 6/8 checks passed, 2 hard-constraint failures. Open items: checklist.deliverables_exist (fail); format.decision.md (fail)\n\nStopped early: model: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-1/cooling-choice/workspace: 0 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/decision.md | Calculations to log: |   - n_min | 260*kW / (80*kW) |   - cap_3 | 3 * 80*kW |   - cap_4 | 4 * 80*kW |   - cap_5 | 5 * 80*kW |   - cap_6 | 6 * 80*kW |   - cost_4 | 4 * 12000 + (320 - 260) * 40 |   - cost_5 | 5 * 12000 + (400 - 260) * 40 |   - cost_6 | 6 * 1"
+    },
+    {
+     "level": "error",
+     "message": "model call failed: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}"
+    },
+    {
+     "level": "error",
+     "message": "model call failed: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}"
+    },
+    {
+     "level": "info",
+     "message": "verify: 6/8 checks passed, 2 hard-constraint failures"
+    },
+    {
+     "level": "error",
+     "message": "model call failed: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}"
+    },
+    {
+     "level": "info",
+     "message": "verify round 1: 6/8 checks passed, 2 hard-constraint failures"
+    },
+    {
+     "level": "error",
+     "message": "model call failed: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}"
+    },
+    {
+     "level": "info",
+     "message": "verify round 2: 6/8 checks passed, 2 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 511s: 6/8 checks passed, 2 hard-constraint failures"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-1/cooling-choice/workspace",
+   "server_log": "/tmp/vfh-runs/full-1/cooling-choice/server.log"
+  },
+  {
+   "task": "pdf-schedule",
+   "title": "Extract an equipment schedule from a PDF",
+   "grader_size": "check",
+   "score": 0.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": false,
+     "detail": "out/schedule.csv"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 314.5,
+   "tokens_in": 6151,
+   "tokens_out": 342,
+   "cost_usd": 0.000564,
+   "requests": 0,
+   "final_message": "Unable to extract data from schedule.pdf or create out/schedule.csv and out/answer.md because the workspace tool call budget is exhausted (0 tool calls remaining), preventing file inspection, calculation logging, and deliverable generation.\n\nDeliverables written:\n- schedule.pdf\n- out/schedule.csv\n- out/answer.md\n\nSelf-check: 7/11 checks passed, 3 hard-constraint failures. Open items: checklist.deliverables_exist (fail); checklist.final_message (fail); format.schedule.csv (fail); format.answer.md (fail)\n\nStopped early: model: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-1/pdf-schedule/workspace: 1 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "error",
+     "message": "model call failed: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}"
+    },
+    {
+     "level": "error",
+     "message": "model call failed: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}"
+    },
+    {
+     "level": "info",
+     "message": "verify: 7/11 checks passed, 3 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 1: 7/11 checks passed, 3 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 2: 7/11 checks passed, 3 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 314s: 7/11 checks passed, 3 hard-constraint failures"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-1/pdf-schedule/workspace",
+   "server_log": "/tmp/vfh-runs/full-1/pdf-schedule/server.log"
+  }
+ ]
+}

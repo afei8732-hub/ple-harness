@@ -25,6 +25,15 @@ UNIT_TOKEN = re.compile(
     r"([A-Za-zµμ°][A-Za-z0-9µμ°^*/·.*\-]{0,18})"
 )
 STRIP_TRAILING = re.compile(r"[.,;:)]+$")
+# LaTeX wrappers are common in agent output and would otherwise hide units
+LATEX = re.compile(r"\\(?:text|mathrm|mathbf|mathit)\s*\{([^{}]*)\}")
+LATEX_MARKS = re.compile(r"\\(?:,|;|!|quad|qquad|left|right|cdot|times)|\$\$?")
+PROSE = {
+    "section", "sections", "case", "table", "figure", "article", "clause", "part", "step", "steps",
+    "phase", "note", "item", "row", "column", "page", "percent", "year", "years", "month", "week",
+    "day", "hour", "minute", "second", "times", "each", "per", "and", "for", "the", "value",
+    "values", "total", "ratio", "number", "count", "units", "unit", "level", "grade", "type",
+}
 SUGGEST = {
     "Kpa": "kPa", "kpa": "kPa", "KPa": "kPa", "Mpa": "MPa", "mpa": "MPa",
     "kn": "kN", "KN": "kN", "Nm": "N*m", "kNm": "kN*m", "Knm": "kN*m",
@@ -38,6 +47,19 @@ IMPERIAL = {
     "plf", "klf", "pcf", "gpm", "cfm", "fpm", "mph", "hp", "sf", "lf", "cy", "sy", "cf",
 }
 TEXT_EXT = {".md", ".txt", ".csv", ".py", ".json", ".tsv", ".html"}
+
+
+def _clean_line(line: str) -> str:
+    line = LATEX.sub(r"\1", line or "")
+    return LATEX_MARKS.sub(" ", line)
+
+
+def _suspicious(token: str) -> bool:
+    """Only unit-shaped tokens are treated as units, so prose is not flagged."""
+    low = token.lower()
+    if low in PROSE or len(token) > 8:
+        return False
+    return len(token) <= 4 or any(ch in token for ch in "^*/\u00b7") or low in {k.lower() for k in SUGGEST}
 
 
 def _unit_ok(token: str) -> tuple[bool, str]:
@@ -92,16 +114,20 @@ def check_units(root: Path, deliverables: Iterable[str]) -> list[CheckItem]:
     checked = 0
     for path, text in texts:
         for line_no, line in enumerate(text.splitlines(), start=1):
+            line = _clean_line(line)
             toks = UNIT_TOKEN.findall(line)
             line_units: set[str] = set()
             for _, raw in toks:
                 token = STRIP_TRAILING.sub("", raw)
                 if not token or not re.search(r"[A-Za-z]", token):
                     continue
+                if not _suspicious(token):
+                    continue
                 checked += 1
                 ok, why = _unit_ok(token)
                 if not ok:
                     bad.setdefault(why, f"{Path(path).name}:{line_no}")
+                    continue
                 base = token.replace("·", "*").split("*")[0].split("/")[0].split("^")[0]
                 if base in METRIC:
                     line_units.add("metric")
@@ -118,7 +144,8 @@ def check_units(root: Path, deliverables: Iterable[str]) -> list[CheckItem]:
         detail = "; ".join(f"{k} (first at {v})" for k, v in list(bad.items())[:6])
         items.append(CheckItem("units.parseable", STATUS_FAIL, detail, hard=False))
     else:
-        items.append(CheckItem("units.parseable", STATUS_PASS, f"{checked} number+unit pairs recognised"))
+        items.append(CheckItem("units.parseable", STATUS_PASS,
+                               f"{checked} unit-shaped tokens recognised, none misspelled"))
     if mixed:
         items.append(CheckItem(
             "units.imperial_metric_mix", STATUS_WARN,
