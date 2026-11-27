@@ -37,8 +37,8 @@ answer. Fixed, with tests; the audit re-runs clean on every completed attempt.
 
 ## Why this shape
 
-PLE grades aggressively on hard constraints: a missing file or a wrong unit can
-zero a task regardless of the reasoning. A small model's dominant failure is
+PLE grades aggressively on hard constraints: breaking one caps that item at 0.4
+regardless of the reasoning, and a missing file is not even a score. A small model's dominant failure is
 therefore not "cannot do the physics" but "did the physics, then saved the wrong
 path / forgot the clause / left the number only in prose". Those failures are
 mechanically detectable, so the harness detects them mechanically:
