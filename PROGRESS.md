@@ -78,10 +78,13 @@ scoring a correct `n=4` as 0.20.
 ## M4 — dev evidence
 
 ```
-$ cd vendor/ple && uv run python -m kit check ../.. --no-smoke
+$ cd vendor/ple && MODEL_PROXY_URL=http://127.0.0.1:8083/v1 MODEL_PROXY_KEY=<key> \
+    uv run python -m kit check ../.. --no-smoke
 [PASS] submission.yaml: verifier-first-harness: google-cloud/gemini-3.8-flash, egress none
-[PASS] build: bundle 248 MiB, built in 177 s; image plebench-serve:7eb138fc41a3008c
+[PASS] files: 58 files
+[PASS] build: bundle 248 MiB, built in 164 s; image plebench-serve:2b182c1cc49dd5b6
 [FAIL] model: ... through the egress proxy: HTTP 502: could not connect to host.docker.internal:8083
+  the egress proxy could not connect to host.docker.internal:8083: [Errno 111] Connect call failed ('172.17.0.1', 8083)
 ```
 
 Structure and container build pass. The model probe needs an endpoint reachable from inside
