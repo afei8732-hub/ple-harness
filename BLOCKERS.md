@@ -37,10 +37,11 @@ Impact:
 - `uv run python eval/run.py .` cannot start (it downloads each task from the dataset).
 - `artifacts/` therefore cannot be produced, and `uv run python -m kit artifacts .` ends with
   `no dev task in artifacts/ has usable artifacts` (`NONE_USABLE`).
-- Work done instead: a self-authored proxy suite (`evalsuite/`, eight tasks in the same
-  instruction + fixture + grader shape) that the harness is measured on end to end through the
-  real protocol, plus `scripts/run_dev.sh`, which is the exact command that must be re-run once
-  the gate is accepted. `HUMAN_STEPS.md` step 2 covers the account/gate action.
+- Work done instead: a self-authored proxy suite (`evalsuite/`, seven tasks in the same
+  instruction + fixture + deterministic-grader shape) that the harness is measured on end to end
+  through the real protocol: `python -m evalsuite.run --tag full-1`. Once the gate is accepted,
+  `uv run python eval/run.py .` is the command that produces the real `artifacts/`.
+  `HUMAN_STEPS.md` step 2 covers the account/gate action.
 
 ## B2 — Local Gemini bridge: `docker-compose.yml` key does not authenticate (RESOLVED)
 
@@ -76,3 +77,40 @@ prose (`"I don't have access to a shell tool (run_bash)..."`) with no `tool_call
 Consequence: the harness must not depend on native function calling to be measurable locally. It
 speaks a **text protocol** (a fenced JSON action per turn) by default and uses native `tool_calls`
 when the endpoint returns them (`tool_mode: auto|native|text`). Both paths are covered by tests.
+
+## B5 — `kit check` model probe cannot reach a loopback-only bridge (ENVIRONMENT POLICY)
+
+```
+$ MODEL_PROXY_URL=http://127.0.0.1:8083/v1 MODEL_PROXY_KEY=<key> \
+    uv run python -m kit check ../.. --no-smoke
+[PASS] submission.yaml: verifier-first-harness: google-cloud/gemini-3.8-flash, egress none
+[PASS] build: bundle 248 MiB, built in 177 s; image plebench-serve:7eb138fc41a3008c
+[FAIL] model: google-cloud/gemini-3.8-flash through the egress proxy: HTTP 502:
+       could not connect to host.docker.internal:8083
+```
+
+The container reaches the host as `172.17.0.1`, but local servers in this environment bind
+`127.0.0.1` only, by explicit policy (nothing is exposed on `0.0.0.0`). The submission structure
+and the container build both pass; only the live model probe fails, and it fails for an
+environment reason, not a repository reason. Fix without changing the repo: run an
+OpenAI-compatible proxy on an interface the Docker bridge can reach, e.g.
+`docker run --network host ...` or `socat TCP-LISTEN:8083,fork,reuseaddr,bind=172.17.0.1 TCP:127.0.0.1:8083`,
+then re-run the command with `MODEL_PROXY_URL=http://172.17.0.1:8083/v1`.
+
+## B6 — Free model endpoint has an hourly request cap (MEASURED, MITIGATED)
+
+```
+HTTP 429 {"error":{"code":"ip_slot_full","message":"direct IP slot full: rph limit reached"}}
+```
+
+`ip_slot_full` / `rph limit` is a per-IP requests-per-hour cap on the free bridge, not a per-run
+budget. Effects on the evidence in this repository:
+
+- pass 1 of the proxy suite (`results/full-1.json`) scored 0.714: two of seven tasks were cut off
+  mid-run by the cap after 7 backoff attempts, so the model delivered nothing on them;
+- the same two tasks were re-run once quota returned (`results/full-2.json`) and scored 1.00;
+- the ablation passes and the second-model pass are therefore on a 3-task subset.
+
+The harness itself behaves correctly under the cap: bounded backoff, no retry on 401/403, a
+short-but-well-formed `done` frame, and the partial workspace still graded.
+

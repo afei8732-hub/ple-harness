@@ -149,45 +149,51 @@ def _arrow(ax, start, end, color="#3b5b8c", style="-|>", rad=0.0) -> None:
 
 
 def fig_architecture() -> None:
-    fig, ax = plt.subplots(figsize=(10.4, 5.6))
+    """One clean flow, no crossing arrows: evaluator -> server -> stages -> done."""
+    fig, ax = plt.subplots(figsize=(10.4, 5.4))
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
-    ax.set_title("Verifier-first harness: model calls are the expensive path, checks are free",
-                 fontsize=11)
+    ax.set_title("Verifier-first harness: model turns do the work, checks are free", fontsize=11)
 
-    _box(ax, (0.02, 0.80), "evaluator\n(protocol v1, WebSocket)", color="#f2f2f2", edge="#666666")
-    _box(ax, (0.02, 0.62), "task frame:\ninstruction, workdir, limits", color="#f2f2f2", edge="#666666")
-    _box(ax, (0.36, 0.80), "serve.py\nTaskBridge", color="#e8f0e8", edge="#4a7a4a")
-    _box(ax, (0.36, 0.62), "Budget\ntokens · calls · seconds", color="#e8f0e8", edge="#4a7a4a")
+    green = "#e8f0e8", "#4a7a4a"
+    blue = "#dfe8f5", "#3b5b8c"
+    red = "#f6dede", "#a34a4a"
+    grey = "#f2f2f2", "#666666"
+    amber = "#fdf3e0", "#a07a2c"
 
-    _box(ax, (0.02, 0.40), "workspace index\ncached summaries", color="#fdf3e0", edge="#a07a2c")
-    _box(ax, (0.36, 0.42), "1. planner\nchecklist + deliverable paths", width=0.26, height=0.13)
-    _box(ax, (0.68, 0.42), "2. actor loop\none action per turn\n(text or native tools)",
-         width=0.28, height=0.13, color="#dfe8f5")
-    _box(ax, (0.36, 0.20), "3. verifier (no model calls)\nchecklist · format · units ·\nledger routes A/B · traceability",
-         width=0.26, height=0.15, color="#f6dede", edge="#a34a4a")
-    _box(ax, (0.68, 0.24), "4. bounded repair\ndescribe failure,\nre-run one round",
-         width=0.28, height=0.11, color="#f6dede", edge="#a34a4a")
-    _box(ax, (0.02, 0.02), "tools: exec · pdf · xlsx · docx · ifc · calc (pint)\nledger of every number used",
-         width=0.62, height=0.11, color="#eef3ee", edge="#4a7a4a")
-    _box(ax, (0.68, 0.02), "done frame\ngated on checklist", width=0.28, height=0.11,
-         color="#f2f2f2", edge="#666666")
+    # top: the evaluator side
+    _box(ax, (0.02, 0.79), "evaluator\nprotocol v1 over WebSocket", 0.28, 0.12, *grey)
+    _box(ax, (0.36, 0.79), "serve.py\nTaskBridge + request ids", 0.28, 0.12, *green)
+    _box(ax, (0.70, 0.79), "budget\ntokens · calls · reserve", 0.28, 0.12, *green)
+    _arrow(ax, (0.30, 0.85), (0.36, 0.85))
+    _arrow(ax, (0.64, 0.85), (0.70, 0.85))
 
-    _arrow(ax, (0.28, 0.85), (0.36, 0.85))
-    _arrow(ax, (0.15, 0.80), (0.15, 0.72))
-    _arrow(ax, (0.28, 0.67), (0.36, 0.67))
-    _arrow(ax, (0.28, 0.45), (0.36, 0.47))
-    _arrow(ax, (0.62, 0.48), (0.68, 0.48))
-    _arrow(ax, (0.82, 0.42), (0.49, 0.35), rad=-0.12)
-    _arrow(ax, (0.49, 0.20), (0.68, 0.28), rad=0.12)
-    _arrow(ax, (0.68, 0.30), (0.62, 0.34), rad=0.25)
-    _arrow(ax, (0.82, 0.42), (0.96, 0.13), rad=0.22)
-    _arrow(ax, (0.33, 0.20), (0.33, 0.13))
-    _arrow(ax, (0.69, 0.85), (0.96, 0.13), rad=-0.16, style="-|>")
+    # middle: the loop
+    _box(ax, (0.02, 0.55), "workspace index\nsummaries cached by mtime", 0.21, 0.13, *amber)
+    _box(ax, (0.27, 0.55), "1. planner\nchecklist + deliverable paths", 0.21, 0.13, *blue)
+    _box(ax, (0.52, 0.55), "2. actor loop\none action per turn,\ntext or native tools", 0.21, 0.13, *blue)
+    _box(ax, (0.77, 0.55), "3. verifier\nzero model calls", 0.21, 0.13, *red)
+    _arrow(ax, (0.23, 0.615), (0.27, 0.615))
+    _arrow(ax, (0.48, 0.615), (0.52, 0.615))
+    _arrow(ax, (0.73, 0.615), (0.77, 0.615))
+    _arrow(ax, (0.50, 0.79), (0.12, 0.68), rad=0.12)
 
-    ax.text(0.005, 0.99, "model turns: 3-6 per task", fontsize=8, color="#a34a4a", va="top")
-    ax.text(0.005, 0.945, "verification turns: 0", fontsize=8, color="#4a7a4a", va="top")
+    # bottom: repair, tools, delivery
+    _box(ax, (0.52, 0.30), "4. bounded repair\nname the failing check,\nre-run at most 2 rounds", 0.21, 0.15, *red)
+    _box(ax, (0.77, 0.30), "done frame\ngated on the checklist", 0.21, 0.13, *grey)
+    _box(ax, (0.02, 0.28), "tools: exec · pdf text/tables · xlsx · docx · csv · IFC4 · calc(pint)\n"
+                           "ledger of every number used", 0.46, 0.11, *green)
+    _arrow(ax, (0.855, 0.55), (0.62, 0.45), rad=0.10)
+    _arrow(ax, (0.62, 0.45), (0.62, 0.55), rad=0.35, style="-|>")
+    _arrow(ax, (0.875, 0.55), (0.875, 0.43))
+    _arrow(ax, (0.25, 0.555), (0.25, 0.39), rad=0.0, style="<|-|>")
+
+    ax.text(0.02, 0.985, "model turns per task: 3-6      verification turns: 0", fontsize=9,
+            color="#a34a4a", va="top")
+    ax.text(0.02, 0.07, "a check is a pure function of disk + instruction, so the critique costs nothing "
+                        "and the budget goes into work",
+            fontsize=9, color="#444444", va="center")
     fig.tight_layout()
     fig.savefig(FIG / "architecture.png", dpi=160)
     plt.close(fig)

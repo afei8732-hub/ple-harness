@@ -1,0 +1,141 @@
+{
+ "tag": "full-2",
+ "model": "gemini-3.8-flash",
+ "ablation": "full",
+ "tasks": 2,
+ "mean_score": 1.0,
+ "total_cost_usd": 0.007494,
+ "total_tokens": 80147,
+ "total_duration_sec": 850.8,
+ "errors": 0,
+ "cost_per_task_usd": 0.003747,
+ "records": [
+  {
+   "task": "cooling-choice",
+   "title": "Pick the cooling unit count under a capacity constraint",
+   "grader_size": "checks",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/decision.md"
+    },
+    {
+     "name": "hard_constraint_capacity",
+     "ok": true,
+     "detail": "n=4, 320 kW vs 260 kW"
+    },
+    {
+     "name": "optimal_choice",
+     "ok": true,
+     "detail": "n=4, expected 4"
+    },
+    {
+     "name": "cost_reported",
+     "ok": true,
+     "detail": "cost 50400 USD/yr, numbers [1.0, 4.0, 320.0, 50400.0, 2.0, 260.0, 80.0, 1.0, 6.0, 260.0, 12000.0, 40.0]"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 532.5,
+   "tokens_in": 36601,
+   "tokens_out": 4966,
+   "cost_usd": 0.004235,
+   "requests": 0,
+   "final_message": "Selected n = 4 cooling units, delivering 320 kW of installed capacity (exceeding the 260 kW load by 60 kW) at a minimum feasible annual cost of $50,400 USD. Governed by Task Specification: Cooling unit selection (Installed Capacity >= 260 kW load; designs with n <= 3 provide <= 240 kW and cannot carry the load). Decision record written to out/decision.md.\n\nDeliverables written:\n- out/decision.md\n\nKey results:\n- n_min = 3.25 dimensionless\n- cap_3 = 240 kilowatt\n\nSelf-check: 9/10 checks passed. Open items: units.parseable (fail)\n\nStopped early: model: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-2/cooling-choice/workspace: 0 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/decision.md | Calculations to log: |   - n_min | 260*kW / (80*kW) |   - cap_3 | 3 * 80*kW |   - cap_4 | 4 * 80*kW |   - excess_4 | 320*kW - 260*kW |   - cost_4 | 4 * 12000 + 60 * 40 |   - cap_5 | 5 * 80*kW |   - excess_5 | 400*kW - 260*kW |   - cost_5 | 5 * 12000 + 140 "
+    },
+    {
+     "level": "error",
+     "message": "model call failed: model call failed after 7 attempts: HTTP 429: {\"error\":{\"code\":\"ip_slot_full\",\"message\":\"direct IP slot full: rph limit reached (configure proxies to scale)\",\"type\":\"rate_limit_exceeded\"}}"
+    },
+    {
+     "level": "info",
+     "message": "verify: 6/8 checks passed, 2 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 1: 9/10 checks passed"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 532s: 9/10 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-2/cooling-choice/workspace",
+   "server_log": "/tmp/vfh-runs/full-2/cooling-choice/server.log"
+  },
+  {
+   "task": "pdf-schedule",
+   "title": "Extract an equipment schedule from a PDF",
+   "grader_size": "check",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/schedule.csv"
+    },
+    {
+     "name": "rows_extracted",
+     "ok": true,
+     "detail": "5/5 rows"
+    },
+    {
+     "name": "total_correct",
+     "ok": true,
+     "detail": "total 312.5 kW, answer numbers [1.0, -1.0, 55.0, -2.0, 55.0, -1.0, 90.0, -2.0]"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 318.3,
+   "tokens_in": 36956,
+   "tokens_out": 1624,
+   "cost_usd": 0.003259,
+   "requests": 0,
+   "final_message": "Extracted all 5 equipment rows from schedule.pdf (Mechanical equipment schedule, page 1) with exact unrounded kW ratings into out/schedule.csv (header tag,kW: AHU-1: 55.0, AHU-2: 55.0, CRAH-1: 90.0, CRAH-2: 90.0, PUMP-1: 22.5) and recorded the total connected load of 312.5 kW in out/answer.md.\n\nDeliverables written:\n- out/schedule.csv\n- out/answer.md\n\nKey results:\n- total_connected_load = 312.5 kilowatt\n\nSelf-check: 11/12 checks passed, 1 hard-constraint failures. Open items: format.schedule.csv:schedule.csv (fail)",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/full-2/pdf-schedule/workspace: 1 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/schedule.csv |   - out/answer.md | Calculations to log: |   - total_connected_load | sum(kW_i) * kW | Steps: |   - Extract text and table rows from schedule.pdf using pdf_text and pdf_tables. |   - Verify every extracted Tag and exact unrounded kW value against the PDF "
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 7"
+    },
+    {
+     "level": "info",
+     "message": "verify: 10/12 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 1: 11/12 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 2: 11/12 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 318s: 11/12 checks passed, 1 hard-constraint failures"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/full-2/pdf-schedule/workspace",
+   "server_log": "/tmp/vfh-runs/full-2/pdf-schedule/server.log"
+  }
+ ]
+}

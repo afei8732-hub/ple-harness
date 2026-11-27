@@ -3,7 +3,7 @@
  "model": "gemini-3.8-flash",
  "ablation": "full",
  "tasks": 7,
- "mean_score": 0.6429,
+ "mean_score": 0.7143,
  "total_cost_usd": 0.011845,
  "total_tokens": 129774,
  "total_duration_sec": 1406.3,
@@ -14,7 +14,7 @@
    "task": "moment-demand",
    "title": "Factored bending moment of a simple span",
    "grader_size": "check",
-   "score": 0.75,
+   "score": 1.0,
    "checks": [
     {
      "name": "deliverable_exists",
@@ -33,7 +33,7 @@
     },
     {
      "name": "units_stated",
-     "ok": false,
+     "ok": true,
      "detail": "kN*m present"
     }
    ],
@@ -143,7 +143,7 @@
    "task": "device-takeoff",
    "title": "Aggregate a device list into a takeoff",
    "grader_size": "checks",
-   "score": 0.75,
+   "score": 1.0,
    "checks": [
     {
      "name": "deliverable_exists",
@@ -162,8 +162,8 @@
     },
     {
      "name": "sorted",
-     "ok": false,
-     "detail": "order ['led downlight 6in', 'led luminaire 2x4', 'data outlet cat6']"
+     "ok": true,
+     "detail": "order ['LED downlight 6in', 'LED luminaire 2x4', 'data outlet cat6']"
     }
    ],
    "notes": "",
@@ -356,7 +356,7 @@
     {
      "name": "choice_stated",
      "ok": false,
-     "detail": "no unit count found in []"
+     "detail": "no committed unit count in []"
     }
    ],
    "notes": "",

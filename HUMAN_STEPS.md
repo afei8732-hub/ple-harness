@@ -29,6 +29,16 @@ This is the one step that blocks a real dev run (see `BLOCKERS.md` B1).
    ```
    The harness itself needs no changes; `submission.yaml` already declares
    `google-cloud/gemini-3.8-flash`, and the evaluator injects that model's key at Stage 2.
+5. Also re-run the two figures that depend on the dev set, then verify both kit commands:
+   ```bash
+   uv run python -m kit artifacts .       # must print nothing missing
+   MODEL_PROXY_URL=<docker-reachable proxy URL> MODEL_PROXY_KEY=<key> \
+     uv run python -m kit check .         # must exit 0, all lines PASS
+   ```
+   The `MODEL_PROXY_URL` endpoint has to be reachable from inside Docker. A bridge bound to
+   `127.0.0.1` is not (that is why it fails here, `BLOCKERS.md` B5); publish one on an address the
+   Docker bridge can reach, e.g.
+   `socat TCP-LISTEN:8083,fork,reuseaddr,bind=172.17.0.1 TCP:127.0.0.1:8083`.
 
 ## 3. Submit the writeup on Kaggle
 
@@ -38,7 +48,8 @@ This is the one step that blocks a real dev run (see `BLOCKERS.md` B1).
    `git -C /root/hackathons/ple-harness rev-parse HEAD`.
 3. On the competition page open **Writeups** → **New Writeup**.
 4. Title, then paste `WRITEUP.md` into the body. Put the 40-character SHA in the **first line** of
-   the body, above the title text.
+   the body, above the title text. (`WRITEUP.md` deliberately does not contain the SHA: editing it
+   would change the SHA.)
 5. **Media Gallery**: upload `figures/cover.png` as the cover, then `figures/architecture.png`,
    `figures/score_vs_cost.png`, `figures/failure_breakdown.png`. Each needs a caption; captions
    are provided at the end of `WRITEUP.md`.

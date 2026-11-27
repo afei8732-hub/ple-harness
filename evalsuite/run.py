@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT))
 
 from evalsuite import fixtures  # noqa: E402
 from evalsuite.graders import GRADERS  # noqa: E402
-from evalsuite.tasks import TASKS  # noqa: E402
+from evalsuite.tasks import BY_ID, TASKS  # noqa: E402
 from vfh.config import PRICES, DEFAULT_PRICE  # noqa: E402
 
 RUNS = Path("/tmp/vfh-runs")
@@ -45,6 +45,30 @@ ABLATIONS = {
     "no-tools": {"VFH_TOOLS": "0"},
     "no-context": {"VFH_KEEP_OBS": "2", "VFH_MAX_STEPS": "24"},
 }
+
+
+def regrade(paths: list[str]) -> int:
+    """Re-apply the deterministic graders to the workspaces of earlier runs.
+
+    Graders are pure functions of the workspace, so fixing a grader does not
+    require spending model quota again - and it keeps the reported score
+    reproducible from files on disk.
+    """
+    for raw in paths:
+        path = Path(raw)
+        data = json.loads(path.read_text())
+        for rec in data["records"]:
+            task = BY_ID[rec["task"]]
+            grade = GRADERS[task["grader"]](Path(rec["workspace"]))
+            rec["score"] = grade["score"]
+            rec["checks"] = grade["checks"]
+            rec["notes"] = grade.get("notes", "")
+        scores = [r["score"] for r in data["records"]]
+        data["mean_score"] = round(sum(scores) / len(scores), 4)
+        path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        print(f"{path.name}: mean {data['mean_score']:.3f} " +
+              " ".join(f"{r['task']}={r['score']:.2f}" for r in data["records"]))
+    return 0
 
 
 def free_port() -> int:
@@ -295,7 +319,12 @@ def main() -> int:
     ap.add_argument("--tag", default="")
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--out", default="")
-    return asyncio.run(main_async(ap.parse_args()))
+    ap.add_argument("--regrade", nargs="*", default=None, metavar="RESULTS_JSON",
+                    help="re-apply the graders to earlier run records and rewrite them")
+    args = ap.parse_args()
+    if args.regrade is not None:
+        return regrade(args.regrade)
+    return asyncio.run(main_async(args))
 
 
 if __name__ == "__main__":

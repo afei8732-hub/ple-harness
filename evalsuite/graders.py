@@ -115,16 +115,20 @@ def grade_takeoff(workdir: Path) -> dict:
     wb = load_workbook(str(path), data_only=True)
     ws = wb.worksheets[0]
     found: dict[str, int] = {}
+    order: list[str] = []
     for row in ws.iter_rows(values_only=True):
         if not row or row[0] is None:
             continue
-        name = str(row[0]).strip().lower()
+        raw = str(row[0]).strip()
+        name = raw.lower()
         try:
             count = int(float(row[1]))
         except (TypeError, ValueError, IndexError):
             continue
         if name in {"device", "type", "device type"}:
             continue
+        if name not in found:
+            order.append(raw)
         found[name] = count
     wb.close()
     expected = {name.lower(): count for name, count in DEVICES}
@@ -133,9 +137,9 @@ def grade_takeoff(workdir: Path) -> dict:
         ("deliverable_exists", True, "out/takeoff.xlsx"),
         ("all_rows", len(found) == len(expected), f"{len(found)}/{len(expected)} types"),
         ("counts_exact", correct == len(expected), f"{correct}/{len(expected)} correct"),
-        # either case-sensitive or case-insensitive ascending order is a fair reading
-        ("sorted", list(found) in (sorted(found), sorted(found, key=str.lower)),
-         f"order {list(found)[:3]}"),
+        # ASCII order and case-insensitive order are both fair readings of
+        # "ascending alphabetical"; anything else is not sorted.
+        ("sorted", order in (sorted(order), sorted(order, key=str.lower)), f"order {order[:3]}"),
     ])
 
 
@@ -188,6 +192,38 @@ def grade_ifc(workdir: Path) -> dict:
     ])
 
 
+CHOSEN_N = [
+    r"chosen[^.\n]{0,60}?(\d)\s*units?\b",
+    r"select(?:ed)?[^.\n]{0,60}?(\d)\s*units?\b",
+    r"recommend[^.\n]{0,60}?(\d)\s*units?\b",
+    r"(?:installed|total)\s+capacity[^.\n]{0,40}?(\d{2,3})\s*kW",
+    r"\b(\d)\s*units?\b",
+    r"\bn\s*=\s*(\d)(?![.\d])",
+]
+
+
+def chosen_units(text: str) -> int | None:
+    """Find the unit count the answer actually commits to.
+
+    Naively taking "the first integer between 1 and 6" is wrong: every worked
+    answer contains the whole candidate table. The decision is whatever the
+    answer names as chosen/selected/recommended, so those phrases win; a stated
+    installed capacity is converted back to a count as a second route.
+    """
+    for pattern in CHOSEN_N:
+        m = re.search(pattern, text, re.I)
+        if not m:
+            continue
+        value = int(m.group(1))
+        if "capacity" in pattern:
+            if value % 80:
+                continue
+            value //= 80
+        if 1 <= value <= 6:
+            return value
+    return None
+
+
 def grade_constraint(workdir: Path) -> dict:
     """n=4 units: capacity 320 kW >= 260 kW load, cost 50,400 USD/yr.
 
@@ -196,25 +232,21 @@ def grade_constraint(workdir: Path) -> dict:
     """
     text = plain(_text(workdir, "out/decision.md"))
     nums = _numbers(text)
-    n = None
-    for cand in {int(v) for v in nums if float(v).is_integer() and 1 <= v <= 6}:
-        if re.search(rf"\b{cand}\b", text):
-            n = cand
-            break
+    n = chosen_units(text)
     cost_ok = _hit(nums, 50400, 0.02) or _hit(nums, 50.4, 0.02)
     exists = (workdir / "out" / "decision.md").exists()
     if n is None:
         return _result([("deliverable_exists", exists, "out/decision.md"),
-                        ("choice_stated", False, f"no unit count found in {nums[:10]}")])
+                        ("choice_stated", False, f"no committed unit count in {nums[:10]}")])
     capacity = 80 * n
     feasible = capacity >= 260
     best = n == 4
     if feasible:
-        score = 0.4 * (1.0 if exists else 0.0) + 0.6 * (1.0 if best else 0.5)
+        score = 0.4 + 0.6 * (1.0 if best else 0.5)
         if cost_ok and best:
             score = 1.0
     else:
-        score = 0.4 * (0.5 if exists else 0.0)
+        score = 0.2 if exists else 0.0
     return {
         "score": round(score, 3),
         "checks": [
