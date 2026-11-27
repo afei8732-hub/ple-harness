@@ -1,0 +1,12 @@
+# Local files. The kit builds what git tracks plus untracked files that git does
+# not ignore, so everything generated locally stays out of the bundle.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+runs/
+.secrets/
+.env
+*.log
+docs/build/
+vendor/
