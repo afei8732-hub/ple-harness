@@ -25,7 +25,6 @@ MAGIC = {
     ".pdf": (b"%PDF",),
     ".png": (b"\x89PNG",),
     ".json": (b"{", b"["),
-    ".csv": (b"",),
 }
 MIN_TEXT = 80
 

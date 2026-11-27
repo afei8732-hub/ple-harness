@@ -60,74 +60,112 @@ CATEGORY = {
 }
 
 
+REQUIRED = ("tag", "model", "ablation", "tasks", "mean_score", "total_cost_usd", "total_tokens")
+
+
 def load(paths: list[str]) -> list[dict]:
+    """Only run records: `results/*.json` also holds the verifier audit."""
     out = []
     for p in paths:
         data = json.loads(Path(p).read_text())
-        out.append(data)
+        if all(k in data for k in REQUIRED):
+            out.append(data)
     return out
 
 
+def _run_label(run: dict) -> str:
+    tag = run.get("tag", "")
+    kind = run.get("ablation", "full")
+    base = LABEL.get(kind, kind)
+    return f"{base}\n({tag})"
+
+
 def fig_score_vs_cost(runs: list[dict]) -> None:
-    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    """Two panels, because the honest picture here is a saturating score axis.
+
+    Left: score against cost per task, log x - on this suite everything lands on
+    1.00, so cost is the only axis that still separates configurations. Right: the
+    cost per task itself, split into tokens and dollars, which is what a submission
+    actually spends.
+    """
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.2), gridspec_kw={"width_ratios": [1, 1]})
     colors = {"gemini-3.8-flash": "#1f77b4", "gemini-3.1-pro": "#d62728"}
-    seen_models = []
     for run in runs:
         model = run.get("model", "unknown")
-        color = colors.get(model, "#444444")
-        seen_models.append(model)
         x = run["total_cost_usd"] / max(1, run["tasks"])
         y = run["mean_score"]
-        ax.scatter([x], [y], s=90, color=color, zorder=3, edgecolor="white", linewidth=0.8)
-        name = run.get("ablation", run.get("tag", ""))
-        ax.annotate(f"{LABEL.get(name, name)}\n{run['tasks']} tasks",
-                    (x, y), textcoords="offset points", xytext=(7, 6), fontsize=8)
-    # Pareto frontier over the plotted points
-    pts = sorted((run["total_cost_usd"] / max(1, run["tasks"]), run["mean_score"]) for run in runs)
-    frontier, best = [], -1.0
-    for x, y in pts:
-        if y > best:
-            frontier.append((x, y))
-            best = y
-    if len(frontier) > 1:
-        ax.plot([p[0] for p in frontier], [p[1] for p in frontier],
-                linestyle="--", color="#888888", linewidth=1.2, zorder=2, label="Pareto frontier")
-        ax.legend(fontsize=8, loc="lower right")
-    ax.set_xlabel("cost per task (USD, list prices)")
+        ax.scatter([x], [y], s=90, color=colors.get(model, "#444444"), zorder=3,
+                   edgecolor="white", linewidth=0.8)
+        ax.annotate(f"{run.get('tag', '')}\n{model.split('-')[-1]}, {run['tasks']} tasks",
+                    (x, y), textcoords="offset points", xytext=(7, -14), fontsize=7.5)
+    ax.axhline(1.0, linestyle=":", color="#888888", linewidth=1)
+    ax.margins(x=0.45, y=0.12)
+    ax.set_xscale("log")
+    ax.set_xlabel("cost per task (USD, list prices, log scale)")
     ax.set_ylabel("proxy-suite mean score")
-    ax.set_ylim(0, 1.05)
-    ax.grid(alpha=0.25)
-    ax.set_title("Score versus cost: each point is one harness configuration", fontsize=10)
+    ax.set_ylim(0, 1.12)
+    ax.grid(alpha=0.25, which="both")
+    ax.set_title("Score saturates; cost is the axis that still moves", fontsize=10)
+
+    order = sorted(runs, key=lambda r: r["total_cost_usd"] / max(1, r["tasks"]))
+    names = [r.get("tag", "") for r in order]
+    toks = [r["total_tokens"] / max(1, r["tasks"]) / 1000 for r in order]
+    bars = ax2.barh(names, toks, color=[colors.get(r.get("model", ""), "#888888") for r in order])
+    for bar, r in zip(bars, order):
+        cost = r["total_cost_usd"] / max(1, r["tasks"])
+        ax2.text(bar.get_width() + 0.6, bar.get_y() + bar.get_height() / 2,
+                 f"${cost:.4f}/task", va="center", fontsize=8)
+    ax2.set_xlabel("tokens per task (thousands)")
+    ax2.set_xlim(0, max(toks) * 1.35)
+    ax2.grid(axis="x", alpha=0.25)
+    ax2.set_title("What each configuration spends per task", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG / "score_vs_cost.png", dpi=160)
     plt.close(fig)
 
 
-def fig_failure_breakdown(runs: list[dict]) -> None:
-    full = next((r for r in runs if r.get("ablation") == "full"), runs[0])
+def fig_failure_breakdown(runs: list[dict], audit: dict | None = None) -> None:
+    """What failed, and what the verifier itself got wrong before it was fixed."""
     counts: Counter[str] = Counter()
-    per_task: dict[str, int] = {}
-    for rec in full["records"]:
-        fails = [c for c in rec.get("checks", []) if not c.get("ok")]
-        per_task[rec["task"]] = len(fails)
-        for c in fails:
-            counts[CATEGORY.get(c["name"], c["name"])] += 1
+    for run in runs:
+        for rec in run["records"]:
+            if rec.get("error"):
+                continue
+            for c in rec.get("checks", []):
+                if not c.get("ok"):
+                    counts[CATEGORY.get(c["name"], c["name"])] += 1
     if not counts:
         counts["no failures"] = 1
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 4.0), gridspec_kw={"width_ratios": [1.15, 1]})
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.0), gridspec_kw={"width_ratios": [1, 1.25]})
     labels = list(counts)
     values = [counts[k] for k in labels]
     order = sorted(range(len(values)), key=lambda i: values[i])
     ax1.barh([labels[i] for i in order], [values[i] for i in order], color="#c44e52")
-    ax1.set_xlabel("failed checks across the suite")
-    ax1.set_title(f"Failure modes, {full.get('ablation', 'full')} run", fontsize=10)
+    ax1.set_xlabel("failed grader checks (completed tasks)")
+    ax1.set_title("Failure modes across every completed run", fontsize=10)
     ax1.grid(axis="x", alpha=0.25)
 
-    tasks = list(per_task)
-    ax2.bar(tasks, [per_task[t] for t in tasks], color="#4c72b0")
-    ax2.set_ylabel("failed checks")
-    ax2.set_title("Failures per task", fontsize=10)
-    ax2.tick_params(axis="x", rotation=35, labelsize=8)
+    rows = (audit or {}).get("rows", [])
+    by_tag: dict[str, dict[str, int]] = {}
+    for r in rows:
+        agg = by_tag.setdefault(r["tag"], {"first": 0, "final": 0, "now": 0})
+        agg["first"] += r["first_pass_hard_failures"]
+        agg["final"] += r["final_hard_failures"]
+        agg["now"] += len(r.get("now_hard", []))
+    tags = list(by_tag)
+    idx = range(len(tags))
+    ax2.bar([i - 0.27 for i in idx], [by_tag[t]["first"] for t in tags], width=0.27,
+            label="first pass (as logged)", color="#dd8452")
+    ax2.bar(list(idx), [by_tag[t]["final"] for t in tags], width=0.27,
+            label="at delivery (as logged)", color="#c44e52")
+    ax2.bar([i + 0.27 for i in idx], [by_tag[t]["now"] for t in tags], width=0.27,
+            label="today's checker", color="#55a868")
+    ax2.set_xticks(list(idx))
+    ax2.set_xticklabels(tags, rotation=30, ha="right", fontsize=7.5)
+    ax2.set_ylabel("hard failures, summed over attempts")
+    ax2.set_title("Verifier verdicts per run, before and after fixing the checker", fontsize=10)
+    ax2.legend(fontsize=7.5, frameon=False)
     ax2.grid(axis="y", alpha=0.25)
     fig.tight_layout()
     fig.savefig(FIG / "failure_breakdown.png", dpi=160)
@@ -202,11 +240,14 @@ def fig_architecture() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+")
+    ap.add_argument("--audit", default=str(ROOT / "results" / "verifier_audit.json"))
     args = ap.parse_args()
     FIG.mkdir(exist_ok=True)
     runs = load(args.runs)
     fig_score_vs_cost(runs)
-    fig_failure_breakdown(runs)
+    audit_path = Path(args.audit)
+    audit = json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.exists() else None
+    fig_failure_breakdown(runs, audit)
     fig_architecture()
     print(f"wrote {FIG}/score_vs_cost.png, {FIG}/failure_breakdown.png, {FIG}/architecture.png")
     return 0

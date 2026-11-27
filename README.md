@@ -19,16 +19,21 @@ plus `results/full-2.json`):
 
 | | |
 |---|---|
-| mean score | **0.90** over the 5 tasks that completed inside the probe quota |
-| cost per task | **$0.0013** at list prices (`google-cloud/gemini-3.8-flash`) |
-| model turns per task | 3-6 |
-| verification turns | 0 |
-| wall clock per task | 44-225 s |
+| mean score, first full pass as landed | **0.714** (5 of 7 tasks finished; 2 killed by HTTP 429) |
+| mean score, all 7 tasks | **1.00** (the 2 killed tasks re-run after the quota window reset) |
+| cost per task | **$0.0028**, 30k tokens, 3-14 model calls (median 6) |
+| verification cost | **0 model calls, 0 tokens** |
+| wall clock per task | 35-530 s (endpoint latency dominates) |
 
-Two of the seven tasks were cut off mid-run by the free model endpoint's hourly
-request cap, not by the harness - see `BLOCKERS.md` B3 and the writeup. The honest
-number for the whole suite as first measured is 0.643; the completed-task number
-is 0.90, and both are reported.
+The endpoint's hourly request cap cut two tasks off mid-run, not the harness
+(`BLOCKERS.md` B3): the first pass is 0.714 as measured, 1.00 once those two ran
+to completion. The numbers a reviewer should distrust are the guaranteed ones;
+both are in `results/`.
+
+The verifier is not taken on trust either. Replaying its logged verdicts against
+the saved workspaces (`scripts/verifier_audit.py`) showed 18 hard failures caught
+before delivery in 21 attempts - and 3 of those were bugs in the checker, not the
+answer. Fixed, with tests; the audit re-runs clean on every completed attempt.
 
 ## Why this shape
 

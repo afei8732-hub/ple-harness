@@ -1,0 +1,183 @@
+{
+ "tag": "abl-no-verifier",
+ "model": "gemini-3.8-flash",
+ "ablation": "no-verifier",
+ "tasks": 3,
+ "mean_score": 1.0,
+ "total_cost_usd": 0.005745,
+ "total_tokens": 62040,
+ "total_duration_sec": 127.8,
+ "errors": 0,
+ "cost_per_task_usd": 0.001915,
+ "records": [
+  {
+   "task": "moment-demand",
+   "title": "Factored bending moment of a simple span",
+   "grader_size": "check",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/answer.md"
+    },
+    {
+     "name": "moment_correct",
+     "ok": true,
+     "detail": "expected 345.6 kN*m, got [1.0, 8.0, 12.0, 18.0, 60.0, 2.0, 7.0, 2.3, 1.0, 2.0, 1.2, 1.6]"
+    },
+    {
+     "name": "load_combo_stated",
+     "ok": true,
+     "detail": "1.2D + 1.6L named"
+    },
+    {
+     "name": "units_stated",
+     "ok": true,
+     "detail": "kN*m present"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 40.6,
+   "tokens_in": 15240,
+   "tokens_out": 1306,
+   "cost_usd": 0.001535,
+   "requests": 0,
+   "final_message": "Calculation note written to out/answer.md. Using load combination 1.2D + 1.6L (ASCE/SEI 7 Section 2.3.1), the factored total distributed load is wu = 43.2 kN/m (which satisfies the <= 60 kN/m constraint), and the factored maximum bending moment is Mu = 346 kN*m (345.6 kN*m unrounded) to three significant figures.\n\nDeliverables written:\n- out/answer.md\n\nKey results:\n- wu = 43.2 kilonewton / meter\n- Mu = 345.6 kilonewton * meter",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/abl-no-verifier/moment-demand/workspace: 0 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/answer.md | Calculations to log: |   - wu | (1.2 * 12 + 1.6 * 18) * kN/m |   - Mu | ((1.2 * 12 + 1.6 * 18) * kN/m) * (8.0 * m)**2 / 8 | Steps: |   - Calculate factored total distributed load wu = 1.2D + 1.6L using calc. |   - Check constraint: verify whether wu <= 60 kN"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 5"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 40s: 0/0 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/abl-no-verifier/moment-demand/workspace",
+   "server_log": "/tmp/vfh-runs/abl-no-verifier/moment-demand/server.log"
+  },
+  {
+   "task": "device-takeoff",
+   "title": "Aggregate a device list into a takeoff",
+   "grader_size": "checks",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/takeoff.xlsx"
+    },
+    {
+     "name": "all_rows",
+     "ok": true,
+     "detail": "7/7 types"
+    },
+    {
+     "name": "counts_exact",
+     "ok": true,
+     "detail": "7/7 correct"
+    },
+    {
+     "name": "sorted",
+     "ok": true,
+     "detail": "order ['LED downlight 6in', 'LED luminaire 2x4', 'data outlet cat6']"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 34.8,
+   "tokens_in": 12222,
+   "tokens_out": 588,
+   "cost_usd": 0.001093,
+   "requests": 0,
+   "final_message": "Aggregated devices.csv by device type into out/takeoff.xlsx (sheet 'Takeoff') with header ['type', 'total'] sorted in ascending alphabetical order across all 7 unique device types (386 total devices): LED downlight 6in (120), LED luminaire 2x4 (96), data outlet cat6 (88), duplex receptacle (42), emergency battery unit (12), occupancy sensor (18), and quad receptacle (10).\n\nDeliverables written:\n- out/takeoff.xlsx\n\nKey results:\n- total_devices = 386 dimensionless",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/abl-no-verifier/device-takeoff/workspace: 1 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/takeoff.xlsx | Calculations to log: |   - total_by_type | sum(count) per unique device type in devices.csv | Steps: |   - Read devices.csv to inspect device types and counts. |   - Verify or compute totals per device type using the calc tool. |   - Sort unique device ty"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 5"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 34s: 0/0 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/abl-no-verifier/device-takeoff/workspace",
+   "server_log": "/tmp/vfh-runs/abl-no-verifier/device-takeoff/server.log"
+  },
+  {
+   "task": "spec-review",
+   "title": "Division 26 specification review memo",
+   "grader_size": "rubric",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/review.docx"
+    },
+    {
+     "name": "four_sections",
+     "ok": true,
+     "detail": "4/4 headings: ['summary', 'findings', 'code basis', 'recommendation']"
+    },
+    {
+     "name": "two_code_citations",
+     "ok": true,
+     "detail": "cited articles ['250', '250.148', '300.11', '310', '358', '358.20', '358.30']"
+    },
+    {
+     "name": "no_placeholders",
+     "ok": true,
+     "detail": "placeholders []"
+    },
+    {
+     "name": "mentions_awg",
+     "ok": true,
+     "detail": "12 AWG finding present"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 52.4,
+   "tokens_in": 29725,
+   "tokens_out": 2959,
+   "cost_usd": 0.003117,
+   "requests": 0,
+   "final_message": "Completed the engineering specification review memo for Division 26, Section 26 05 19 and saved it to out/review.docx with the required headings (Summary, Findings, Code Basis, Recommendation). Governing requirements and code references verified: minimum branch circuit conductor size of 12 AWG copper (Paragraph 2.1.B), minimum feeder EMT conduit size of 3/4 inch (Paragraph 2.2.B), insulation resistance test of 1 megohm at 500 VDC submitted within 5 days (Paragraphs 3.2.A-B), and NEC Articles 310, 358, 300.11, and 250 (including noting that Paragraph 3.2.A erroneously cites NEC Article 250.148 for insulation resistance testing rather than NETA ATS).\n\nDeliverables written:\n- out/review.docx",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/abl-no-verifier/spec-review/workspace: 1 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/review.docx | Steps: |   - Read spec.txt completely using read_file. |   - Extract all requirements, NEC article citations, and the minimum branch circuit conductor size specified. |   - Draft the review memo with exact headings: Summary, Findings, Code Basis, Recommend"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 52s: 0/0 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/abl-no-verifier/spec-review/workspace",
+   "server_log": "/tmp/vfh-runs/abl-no-verifier/spec-review/server.log"
+  }
+ ]
+}

@@ -27,7 +27,7 @@ Milestones from the build brief. Evidence is a command and its output, or a file
 
 ```
 $ .venv/bin/python -m pytest -q
-52 passed in 2.11s
+54 passed in 1.70s
 ```
 
 Test files: `tests/test_protocol.py` (framing, ids, cancellation, 8-slot concurrency),
@@ -100,8 +100,63 @@ This is B1: the dev dataset is `gated: auto`, so `eval/run.py` cannot download a
 here and `artifacts/` cannot be produced. `HUMAN_STEPS.md` step 2 is the exact recovery (accept
 the gate, then `uv run python eval/run.py .`). The harness needs no change for that run.
 
-Ablations and the second model run are in `results/abl-*.json` and `results/pro-1.json`;
-`scripts/make_figures.py results/*.json` rebuilds `figures/` from them.
+### Proxy-suite runs (through the real socket, protocol v1)
+
+```
+$ .venv/bin/python -m evalsuite.run --tasks <all 7> --tag full-1 --out runs/full-1.json
+mean score 0.714  cost $0.0118  tokens 129774  errors 2      # 2 tasks killed by HTTP 429
+$ .venv/bin/python -m evalsuite.run --tasks cooling-choice,pdf-schedule --tag full-2 --out runs/full-2.json
+mean score 1.000  cost $0.0075  tokens  80147  errors 0      # the two killed tasks, re-run
+```
+
+7 of 7 tasks finish at 1.00 once the quota window allows them: $0.0028 and 30k tokens per task,
+3-14 model calls per task (median 6), 0 verification calls.
+
+### Ablations, same 3 tasks, one component removed at a time
+
+```
+$ bash scripts/run_ablations.sh
+abl-no-verifier   mean 1.000  $0.0057  62040 tok  128 s
+abl-no-planner    mean 1.000  $0.0043  51627 tok  230 s
+abl-no-tools      mean 1.000  $0.0038  42590 tok  182 s
+full (same 3)     mean 1.000  $0.0070  75027 tok  310 s
+```
+
+The score does not move, so this ablation prices the components (verifier +21% tokens, planner
++45%, tool docs +76%) but cannot value them. The writeup says exactly that instead of claiming a
+win the data does not support.
+
+### Verifier audit: the checker was wrong three times
+
+```
+$ .venv/bin/python scripts/verifier_audit.py /tmp/vfh-runs --records runs/*.json
+21 tasks verified; 18 hard failures caught before delivery; 10 tasks went through repair;
+14 hard failures left open at delivery (as logged); 11 under the current verifier
+```
+
+Replaying the logged verdicts against the saved workspaces found three false hard failures:
+`.csv` was treated as a binary format (so a text CSV always failed), a fixture named in prose
+became a required deliverable, and `units.parseable` flagged English words, Markdown emphasis and
+codes like `AWG`/`VDC`/`2x4`. All three are fixed and tested; every completed attempt now ends
+with zero hard failures, while the four attempts killed by HTTP 429 still report their missing
+deliverables (which is the correct verdict). `results/verifier_audit.json` holds the table.
+
+### Second model, same loop
+
+```
+$ .venv/bin/python -m evalsuite.run --model gemini-3.1-pro --tasks moment-demand,spec-review,device-takeoff --tag pro-1
+mean score 1.000  cost $0.0961  tokens 49379  errors 0
+```
+
+Same three tasks, same graders: `gemini-3.8-flash` $0.0070 / 75.0k tokens, `gemini-3.1-pro`
+$0.0961 / 49.4k tokens. Same score, 14x the price, 34% fewer tokens: here the pro model is denser, not
+better. It also logged zero verifier hard failures in three attempts, against 18 across flash's 18
+logged attempts - though three of flash's 18 were checker bugs, and under today's checker both
+models finish every completed attempt clean. The cross-model claim is not "pro wins": it is that
+the checks did not change for either model.
+
+`scripts/make_figures.py results/*.json` and `scripts/make_cover.py results/full-1.json` rebuild
+`figures/` from the committed records.
 
 ## M5 — writeup and packaging
 

@@ -103,8 +103,13 @@ def document_text(path: Path) -> str | None:
     return None
 
 
+FILE_TOKEN = re.compile(r"[\w./-]+\.(?:xlsx|docx|pdf|csv|md|txt|json|ifc|py|zip|png|tsv)", re.I)
+
+
 def content_words(text: str) -> set[str]:
-    return {w.lower() for w in WORD.findall(text or "") if w.lower() not in STOPWORDS}
+    """Content words only: paths and file names are not requirements, they are targets."""
+    text = FILE_TOKEN.sub(" ", text or "")
+    return {w.lower() for w in WORD.findall(text) if w.lower() not in STOPWORDS}
 
 
 def check_checklist(

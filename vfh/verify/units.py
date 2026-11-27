@@ -24,7 +24,13 @@ UNIT_TOKEN = re.compile(
     r"(?<![\w.])(-?\d[\d,]*(?:\.\d+)?)\s*(?:°|deg)?\s*"
     r"([A-Za-zµμ°][A-Za-z0-9µμ°^*/·.*\-]{0,18})"
 )
-STRIP_TRAILING = re.compile(r"[.,;:)]+$")
+STRIP_TRAILING = re.compile(r"[.,;:)*_`\"']+$")
+# Codes that are legitimate in an A/E package but are not pint units
+KNOWN_CODES = {
+    "AWG", "VDC", "VAC", "MBH", "EER", "SEER", "HSPF", "COP", "RH", "KCMIL",
+    "PSF", "PSI", "LF", "SF", "SY", "CF", "CY", "PLF", "KLF", "PCF", "GPM",
+    "CFM", "FPM", "RPM",
+}
 # LaTeX wrappers are common in agent output and would otherwise hide units
 LATEX = re.compile(r"\\(?:text|mathrm|mathbf|mathit)\s*\{([^{}]*)\}")
 LATEX_MARKS = re.compile(r"\\(?:,|;|!|quad|qquad|left|right|cdot|times)|\$\$?")
@@ -33,6 +39,8 @@ PROSE = {
     "phase", "note", "item", "row", "column", "page", "percent", "year", "years", "month", "week",
     "day", "hour", "minute", "second", "times", "each", "per", "and", "for", "the", "value",
     "values", "total", "ratio", "number", "count", "units", "unit", "level", "grade", "type",
+    "to", "of", "in", "at", "is", "be", "as", "by", "or", "on", "no", "if", "so", "we", "it",
+    "were", "was", "are", "may", "per", "all", "any", "not", "and", "the", "shall", "must",
 }
 SUGGEST = {
     "Kpa": "kPa", "kpa": "kPa", "KPa": "kPa", "Mpa": "MPa", "mpa": "MPa",
@@ -54,10 +62,13 @@ def _clean_line(line: str) -> str:
     return LATEX_MARKS.sub(" ", line)
 
 
+SHAPE = re.compile(r"^[xX]\d")  # "2x4", "4x8": dimensions, not units
+
+
 def _suspicious(token: str) -> bool:
     """Only unit-shaped tokens are treated as units, so prose is not flagged."""
     low = token.lower()
-    if low in PROSE or len(token) > 8:
+    if low in PROSE or len(token) > 8 or SHAPE.match(token):
         return False
     return len(token) <= 4 or any(ch in token for ch in "^*/\u00b7") or low in {k.lower() for k in SUGGEST}
 
@@ -65,8 +76,11 @@ def _suspicious(token: str) -> bool:
 def _unit_ok(token: str) -> tuple[bool, str]:
     from ..tools import ureg
     u = ureg()
-    cleaned = token.replace("·", "*").replace("^", "**").replace("μ", "u").strip(" .;:)")
+    cleaned = STRIP_TRAILING.sub("", token).replace("·", "*").replace("^", "**").replace("μ", "u")
+    cleaned = cleaned.strip(" .;:)")
     if not cleaned or cleaned.lower() in {"x", "ea", "nos", "no", "qty", "total", "each", "off"}:
+        return True, ""
+    if cleaned.upper() in KNOWN_CODES:
         return True, ""
     try:
         u.Unit(cleaned)

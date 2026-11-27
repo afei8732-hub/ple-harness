@@ -370,6 +370,17 @@ def _deliverable_sections(text: str) -> list[str]:
     return out
 
 
+def declared_deliverables(text: str) -> set[str]:
+    """Paths the task names inside a deliverables section: those it must produce."""
+    out: set[str] = set()
+    for line in _deliverable_sections(text or ""):
+        for m in BARE_NAME.finditer(line):
+            out.add(m.group(0))
+        for m in TICKED.finditer(line):
+            out.add(m.group(1))
+    return {p[2:] if p.startswith("./") else p for p in out}
+
+
 def extract_paths(text: str, limit: int = 40) -> list[str]:
     text = text or ""
     seen: list[str] = []

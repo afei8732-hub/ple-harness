@@ -106,6 +106,22 @@ def test_unit_typos_and_mixed_units(tmp_path: Path):
     assert names["units.imperial_metric_mix"].status == STATUS_WARN
 
 
+def test_unit_check_ignores_prose_and_engineering_codes(tmp_path: Path):
+    """A checker that flags English words and AWG/VDC burns repair rounds for nothing."""
+    (tmp_path / "memo.md").write_text(
+        "Each luminaire shall be fed by 12 AWG conductors at 277 VDC, from a 2x4 troffer layout.\n"
+        "The panel was **inspected** twice and the total was 4 units, 320 kW, as required.\n")
+    report = verify_all(tmp_path, "Write memo.md", "see memo.md", ["memo.md"])
+    units = next(i for i in report.items if i.name == "units.parseable")
+    assert units.status == STATUS_PASS, units.detail
+
+
+def test_format_rejects_a_csv_that_is_not_a_csv(tmp_path: Path, monkeypatch):
+    (tmp_path / "out.csv").write_text("device,count\nA,2\n")
+    report = verify_all(tmp_path, "Write out.csv", "out.csv done", ["out.csv"])
+    assert next(i for i in report.items if i.name.startswith("format.out.csv")).status == STATUS_PASS
+
+
 def test_reported_number_traceability(tmp_path: Path):
     _write_ledger(tmp_path, [
         {"name": "V", "expr": "245*kN", "magnitude": 245.0, "units": "kilonewton"},

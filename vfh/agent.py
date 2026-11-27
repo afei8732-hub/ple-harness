@@ -164,6 +164,7 @@ class Harness:
         self.requirements = workspace.extract_requirements(self.instruction)
         self.constraints = workspace.extract_constraints(self.instruction)
         self.planned_paths = workspace.extract_paths(self.instruction)
+        self.declared = workspace.declared_deliverables(self.instruction)
         self.plan = Plan(deliverables=list(self.planned_paths))
         self.report = Report()
         self.no_action_streak = 0
@@ -224,6 +225,24 @@ class Harness:
         self.chapters = self.chapters[-10:]
         return result
 
+    def _drop_inputs(self, paths: list[str]) -> list[str]:
+        """Inputs are given, not produced: an existing file named in prose is not a deliverable.
+
+        Without this the verifier demands a `format` check on every fixture the
+        instruction happens to mention, and spends repair rounds on a file the
+        task handed over.
+        """
+        kept = []
+        for p in paths:
+            try:
+                exists = (Path(self.workdir) / p).exists()
+            except OSError:
+                exists = False
+            if exists and p not in self.declared:
+                continue
+            kept.append(p)
+        return kept
+
     # ----- phases ---------------------------------------------------------
     def build_index(self) -> tuple[str, list]:
         entries = workspace.scan(self.workdir)
@@ -234,6 +253,7 @@ class Harness:
     async def run(self) -> str:
         started = time.time()
         index, entries = self.build_index()
+        self.planned_paths = self._drop_inputs(self.planned_paths)
         await self.say(
             f"workspace {self.workdir}: {len(entries)} files; model {self.cfg.model}; "
             f"tool_mode {self.cfg.tool_mode}"
@@ -367,7 +387,8 @@ class Harness:
     # ----- final message --------------------------------------------------
     def _dump_report(self) -> None:
         """Leave the verifier verdict in the workspace: it is evidence, not just a log line."""
-        root = getattr(self.bridge, "workdir", "")
+        root = getattr(self.bridge, "workdir", "") or getattr(
+            getattr(self.bridge, "spec", None), "workdir", "")
         if not root:
             return
         try:

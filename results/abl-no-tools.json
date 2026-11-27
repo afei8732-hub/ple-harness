@@ -1,0 +1,207 @@
+{
+ "tag": "abl-no-tools",
+ "model": "gemini-3.8-flash",
+ "ablation": "no-tools",
+ "tasks": 3,
+ "mean_score": 1.0,
+ "total_cost_usd": 0.003832,
+ "total_tokens": 42590,
+ "total_duration_sec": 182.4,
+ "errors": 0,
+ "cost_per_task_usd": 0.001277,
+ "records": [
+  {
+   "task": "moment-demand",
+   "title": "Factored bending moment of a simple span",
+   "grader_size": "check",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/answer.md"
+    },
+    {
+     "name": "moment_correct",
+     "ok": true,
+     "detail": "expected 345.6 kN*m, got [1.0, 8.0, 12.0, 18.0, 1.2, 1.6, 7.0, 2.3, 1.0, 2.0, 2.0, 8.0]"
+    },
+    {
+     "name": "load_combo_stated",
+     "ok": true,
+     "detail": "1.2D + 1.6L named"
+    },
+    {
+     "name": "units_stated",
+     "ok": true,
+     "detail": "kN*m present"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 35.5,
+   "tokens_in": 10100,
+   "tokens_out": 1365,
+   "cost_usd": 0.001167,
+   "requests": 0,
+   "final_message": "Completed calculation note in out/answer.md. Governing load combination: 1.2D + 1.6L (ASCE 7 Section 2.3.1, Load Combination 2). Factored total load w_u = 43.2 kN/m (<= 60 kN/m constraint, section is adequate). Factored maximum bending moment M_u = 346 kN*m to three significant figures (345.6 kN*m exact).\n\nDeliverables written:\n- out/answer.md\n\nKey results:\n- w_u = 43.2 kilonewton / meter\n- M_u = 345.6 kilonewton * meter\n\nSelf-check: 9/10 checks passed. Open items: units.parseable (fail)",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/abl-no-tools/moment-demand/workspace: 0 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/answer.md | Calculations to log: |   - w_u | 1.2 * 12 * kN/m + 1.6 * 18 * kN/m |   - M_u | (1.2 * 12 * kN/m + 1.6 * 18 * kN/m) * (8.0 * m)**2 / 8 | Steps: |   - Compute factored uniform distributed load w_u using calc with units kN/m. |   - Verify w_u <= 60 kN/m constra"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 4"
+    },
+    {
+     "level": "info",
+     "message": "verify: 9/10 checks passed"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 35s: 9/10 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/abl-no-tools/moment-demand/workspace",
+   "server_log": "/tmp/vfh-runs/abl-no-tools/moment-demand/server.log"
+  },
+  {
+   "task": "device-takeoff",
+   "title": "Aggregate a device list into a takeoff",
+   "grader_size": "checks",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/takeoff.xlsx"
+    },
+    {
+     "name": "all_rows",
+     "ok": true,
+     "detail": "7/7 types"
+    },
+    {
+     "name": "counts_exact",
+     "ok": true,
+     "detail": "7/7 correct"
+    },
+    {
+     "name": "sorted",
+     "ok": true,
+     "detail": "order ['LED downlight 6in', 'LED luminaire 2x4', 'data outlet cat6']"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 46.8,
+   "tokens_in": 12275,
+   "tokens_out": 737,
+   "cost_usd": 0.001142,
+   "requests": 0,
+   "final_message": "Completed out/takeoff.xlsx with header ['type', 'total'] containing all 7 unique device types from devices.csv sorted in ascending alphabetical order with exact unaltered totals: LED downlight 6in (120), LED luminaire 2x4 (96), data outlet cat6 (88), duplex receptacle (42), emergency battery unit (12), occupancy sensor (18), and quad receptacle (10), totaling 386 devices.\n\nDeliverables written:\n- out/takeoff.xlsx\n\nSelf-check: 8/10 checks passed, 1 hard-constraint failures. Open items: format.devices.csv:devices.csv (fail); units.parseable (fail)",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/abl-no-tools/device-takeoff/workspace: 1 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/takeoff.xlsx | Calculations to log: |   - total_devices | sum of counts per unique device type from devices.csv | Steps: |   - Read devices.csv using read_file to inspect all rows, device names, and counts. |   - Verify whether duplicate device types exist and compute e"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 4"
+    },
+    {
+     "level": "info",
+     "message": "verify: 8/10 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 1: 8/10 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "verify round 2: 8/10 checks passed, 1 hard-constraint failures"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 46s: 8/10 checks passed, 1 hard-constraint failures"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/abl-no-tools/device-takeoff/workspace",
+   "server_log": "/tmp/vfh-runs/abl-no-tools/device-takeoff/server.log"
+  },
+  {
+   "task": "spec-review",
+   "title": "Division 26 specification review memo",
+   "grader_size": "rubric",
+   "score": 1.0,
+   "checks": [
+    {
+     "name": "deliverable_exists",
+     "ok": true,
+     "detail": "out/review.docx"
+    },
+    {
+     "name": "four_sections",
+     "ok": true,
+     "detail": "4/4 headings: ['summary', 'findings', 'code basis', 'recommendation']"
+    },
+    {
+     "name": "two_code_citations",
+     "ok": true,
+     "detail": "cited articles ['250', '250.148', '300.11', '358']"
+    },
+    {
+     "name": "no_placeholders",
+     "ok": true,
+     "detail": "placeholders []"
+    },
+    {
+     "name": "mentions_awg",
+     "ok": true,
+     "detail": "12 AWG finding present"
+    }
+   ],
+   "notes": "",
+   "duration_sec": 100.1,
+   "tokens_in": 17380,
+   "tokens_out": 733,
+   "cost_usd": 0.001523,
+   "requests": 0,
+   "final_message": "Completed specification review memo at out/review.docx with sections Summary, Findings, Code Basis, and Recommendation. Checked all requirements in Section 26 05 19, cited NEC Articles 310, 358, 300.11, and 250 (including 250.148), identified the minimum branch circuit conductor size of 12 AWG copper, and flagged the misapplied NEC 250.148 citation on the 1 megohm / 500 VDC insulation resistance test for revision.\n\nDeliverables written:\n- out/review.docx\n\nSelf-check: 8/9 checks passed. Open items: units.parseable (fail)",
+   "error": "",
+   "log_tail": [
+    {
+     "level": "info",
+     "message": "workspace /tmp/vfh-runs/abl-no-tools/spec-review/workspace: 1 files; model gemini-3.8-flash; tool_mode auto"
+    },
+    {
+     "level": "info",
+     "message": "plan: Deliverables: |   - out/review.docx"
+    },
+    {
+     "level": "info",
+     "message": "model finished at step 4"
+    },
+    {
+     "level": "info",
+     "message": "verify: 8/9 checks passed"
+    },
+    {
+     "level": "info",
+     "message": "delivered after 100s: 8/9 checks passed"
+    }
+   ],
+   "workspace": "/tmp/vfh-runs/abl-no-tools/spec-review/workspace",
+   "server_log": "/tmp/vfh-runs/abl-no-tools/spec-review/server.log"
+  }
+ ]
+}
